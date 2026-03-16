@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AnomalyType {
+  SHIPPING_DELAY
+  WRONG_ITEM
+  QUALITY_DEFECT
+  ERP_ERROR
+}
+
+enum AnomalyStatus {
+  DETECTED
+  INVESTIGATING
+  SUPPLIER_CONTACTED
+  AWAITING_ACTION
+  RESOLVED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ResolutionType {
+  RESHIPPED
+  REFUNDED
+  SUPPLIER_CREDIT
+  NO_ACTION
+  OTHER
+}
+
+enum ActivityType {
+  STATUS_CHANGE
+  NOTE
+  ASSIGNMENT
+  RESOLUTION
+}
+
+model Order {
+  id              String    @id @default(cuid())
+  externalOrderId String    @unique @map("external_order_id")
+  orderDate       DateTime  @map("order_date")
+  customerName    String    @map("customer_name")
+  customerEmail   String?   @map("customer_email")
+  shippingAddress String?   @map("shipping_address")
+  productName     String    @map("product_name")
+  productVariant  String?   @map("product_variant")
+  productSku      String?   @map("product_sku")
+  orderValue      Decimal?  @db.Decimal(10, 2) @map("order_value")
+  supplierName    String    @map("supplier_name")
+  waybillNumber   String?   @map("waybill_number")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  anomalies       Anomaly[]
+
+  @@map("orders")
+}
+
+model Anomaly {
+  id              String         @id @default(cuid())
+  orderId         String         @map("order_id")
+  type            AnomalyType
+  status          AnomalyStatus  @default(DETECTED)
+  severity        Severity
+  description     String?
+  assignedTo      String?        @map("assigned_to")
+  resolutionType  ResolutionType? @map("resolution_type")
+  resolutionNotes String?        @map("resolution_notes")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  resolvedAt      DateTime?      @map("resolved_at")
+  order           Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  activityLogs    ActivityLog[]
+
+  @@index([status])
+  @@index([severity])
+  @@index([type])
+  @@map("anomalies")
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  anomalyId String       @map("anomaly_id")
+  type      ActivityType
+  content   String
+  author    String
+  createdAt DateTime     @default(now()) @map("created_at")
+  anomaly   Anomaly      @relation(fields: [anomalyId], references: [id], onDelete: Cascade)
+
+  @@index([anomalyId, createdAt])
+  @@map("activity_logs")
+}
+

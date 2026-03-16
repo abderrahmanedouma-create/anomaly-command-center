@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #f5f5f4;
+  color: #1c1917;
+  font-size: 13px;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  border-color: #e7e5e4;
+}
+
+button,
+input,
+textarea,
+select {
+  outline: none;
+}
+
+::selection {
+  background: #d6d3d1;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 999px;
+}
+
+@layer base {
+  a {
+    @apply text-inherit no-underline;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-xl border border-line bg-panel shadow-panel;
+  }
+
+  .subtle-label {
+    @apply text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500;
+  }
+}
