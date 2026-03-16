@@ -7,6 +7,7 @@ import {
   type Prisma
 } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { ensureDatabaseSchema } from "@/lib/schema-setup";
 import {
   SEVERITY_PRIORITY,
   STATUS_LABELS,
@@ -166,6 +167,8 @@ const sortAnomalies = (items: AnomalyRecord[], sort: SortOption) => {
 };
 
 export const listAnomalies = async (input: ListAnomaliesInput = {}) => {
+  await ensureDatabaseSchema(prisma);
+
   const [anomalies, activeAnomalies] = await prisma.$transaction([
     prisma.anomaly.findMany({
       where: buildWhere(input),
@@ -209,6 +212,8 @@ export const listAnomalies = async (input: ListAnomaliesInput = {}) => {
 };
 
 export const getAnomalyActivity = async (anomalyId: string) => {
+  await ensureDatabaseSchema(prisma);
+
   const activity = await prisma.activityLog.findMany({
     where: {
       anomalyId
@@ -222,6 +227,8 @@ export const getAnomalyActivity = async (anomalyId: string) => {
 };
 
 export const createAnomaly = async (input: CreateAnomalyInput) => {
+  await ensureDatabaseSchema(prisma);
+
   const author = input.author?.trim() || "System";
   const anomaly = await prisma.$transaction(async (tx) => {
     const order = await tx.order.upsert({
@@ -283,6 +290,8 @@ export const createAnomaly = async (input: CreateAnomalyInput) => {
 };
 
 export const updateAnomaly = async (anomalyId: string, input: UpdateAnomalyInput) => {
+  await ensureDatabaseSchema(prisma);
+
   const author = input.author?.trim() || "System";
   const existing = await prisma.anomaly.findUnique({
     where: {
@@ -361,6 +370,8 @@ export const updateAnomaly = async (anomalyId: string, input: UpdateAnomalyInput
 };
 
 export const resolveAnomaly = async (anomalyId: string, input: ResolveAnomalyInput) => {
+  await ensureDatabaseSchema(prisma);
+
   const author = input.author?.trim() || "System";
   const existing = await prisma.anomaly.findUnique({
     where: {
@@ -418,6 +429,8 @@ export const resolveAnomaly = async (anomalyId: string, input: ResolveAnomalyInp
 };
 
 export const addActivityNote = async (anomalyId: string, content: string, author?: string) => {
+  await ensureDatabaseSchema(prisma);
+
   const note = await prisma.activityLog.create({
     data: {
       anomalyId,

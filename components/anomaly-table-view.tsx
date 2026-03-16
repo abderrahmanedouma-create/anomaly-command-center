@@ -9,7 +9,7 @@ import {
   SEVERITY_LABELS,
   STATUS_LABELS,
   TYPE_LABELS,
-  type AnomalyMetrics,
+  type AnomalyListPayload,
   type AnomalyRecord,
   type FilterableAnomalyStatus,
   type FilterableAnomalyType,
@@ -25,11 +25,6 @@ import { SeverityDot, StatusBadge, TypeBadge } from "@/components/anomaly-badges
 import { AnomalyPanel } from "@/components/anomaly-panel";
 import { NewAnomalyModal } from "@/components/new-anomaly-modal";
 import { useOperatorName } from "@/lib/use-operator-name";
-
-type ApiPayload = {
-  data: AnomalyRecord[];
-  metrics: AnomalyMetrics;
-};
 
 const typeOptions = ANOMALY_TYPES.map((value) => ({
   value,
@@ -47,10 +42,11 @@ const severityOptions = SEVERITIES.map((value) => ({
 }));
 
 type AnomalyTableViewProps = {
-  initialPayload: ApiPayload;
+  initialPayload: AnomalyListPayload;
+  initialError?: string | null;
 };
 
-export function AnomalyTableView({ initialPayload }: AnomalyTableViewProps) {
+export function AnomalyTableView({ initialPayload, initialError = null }: AnomalyTableViewProps) {
   const [operatorName, setOperatorName] = useOperatorName();
   const [typeFilter, setTypeFilter] = useState<FilterableAnomalyType>("ALL");
   const [statusFilter, setStatusFilter] = useState<FilterableAnomalyStatus>("ALL");
@@ -58,10 +54,10 @@ export function AnomalyTableView({ initialPayload }: AnomalyTableViewProps) {
   const [sort, setSort] = useState<SortOption>("days_overdue");
   const [search, setSearch] = useState("");
   const [anomalies, setAnomalies] = useState<AnomalyRecord[]>(initialPayload.data);
-  const [metrics, setMetrics] = useState<AnomalyMetrics>(initialPayload.metrics);
+  const [metrics, setMetrics] = useState(initialPayload.metrics);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [reloadKey, setReloadKey] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const deferredSearch = useDeferredValue(search);
@@ -99,7 +95,7 @@ export function AnomalyTableView({ initialPayload }: AnomalyTableViewProps) {
           throw new Error("Unable to load anomalies");
         }
 
-        const payload = (await response.json()) as ApiPayload;
+        const payload = (await response.json()) as AnomalyListPayload;
         if (!cancelled) {
           setAnomalies(payload.data);
           setMetrics(payload.metrics);

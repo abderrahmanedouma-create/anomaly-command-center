@@ -87,6 +87,11 @@ export type AnomalyMetrics = {
   unassignedCount: number;
 };
 
+export type AnomalyListPayload = {
+  data: AnomalyRecord[];
+  metrics: AnomalyMetrics;
+};
+
 export const TYPE_LABELS: Record<AnomalyType, string> = {
   SHIPPING_DELAY: "Shipping delay",
   WRONG_ITEM: "Wrong item",
@@ -135,4 +140,3 @@ export const SEVERITY_PRIORITY: Record<Severity, number> = {
 };
 
 export const DEFAULT_ASSIGNEES = ["Amina", "Leo", "Chen", "Iris", "Omar"] as const;
-

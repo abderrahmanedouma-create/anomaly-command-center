@@ -20,15 +20,16 @@ const boardStatuses = ANOMALY_STATUSES.filter((value): value is AnomalyStatus =>
 
 type KanbanBoardViewProps = {
   initialData: AnomalyRecord[];
+  initialError?: string | null;
 };
 
-export function KanbanBoardView({ initialData }: KanbanBoardViewProps) {
+export function KanbanBoardView({ initialData, initialError = null }: KanbanBoardViewProps) {
   const [operatorName, setOperatorName] = useOperatorName();
   const [anomalies, setAnomalies] = useState<AnomalyRecord[]>(initialData);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [reloadKey, setReloadKey] = useState(0);
   const skippedInitialFetch = useRef(false);
 
