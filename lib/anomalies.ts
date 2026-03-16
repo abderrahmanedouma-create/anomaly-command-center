@@ -7,6 +7,7 @@ import {
   type Prisma
 } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { ensureDemoSeedData } from "@/lib/seed-database";
 import { ensureDatabaseSchema } from "@/lib/schema-setup";
 import {
   SEVERITY_PRIORITY,
@@ -168,6 +169,7 @@ const sortAnomalies = (items: AnomalyRecord[], sort: SortOption) => {
 
 export const listAnomalies = async (input: ListAnomaliesInput = {}) => {
   await ensureDatabaseSchema(prisma);
+  await ensureDemoSeedData(prisma);
 
   const [anomalies, activeAnomalies] = await prisma.$transaction([
     prisma.anomaly.findMany({
